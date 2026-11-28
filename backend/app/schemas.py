@@ -29,3 +29,21 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ReconImportPayload(BaseModel):
+    """供应商油账按票导入：票号 + 供应商 + CSV 文件内容。"""
+
+    ticket: str
+    supplier: str
+    content: str
+    filename: str = ""
+
+
+class ReconLineActionPayload(BaseModel):
+    """油账对账行动作；更正续办时可补录迟到的单位换算数值。"""
+
+    action: str
+    quantity: float | None = None
+    unit: str | None = None
+    unit_price: float | None = None

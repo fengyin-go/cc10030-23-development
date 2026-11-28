@@ -289,6 +289,27 @@ def concurrent_voyage_modification_check(
     return True, ""
 
 
+def approved_fuel_tariff(fuel_type: str) -> tuple[dict[str, Any] | None, str]:
+    """费率核算模块中为该燃料类型提供正式系数的已审定费率单。
+
+    返回 (费率单, "") 表示可用；否则返回 (None, 待核原因)。
+    多张已审定费率冲突、或适用费率仍在审定时，待核账目据此仍可辨认。
+    """
+    fuel = str(fuel_type).strip()
+    candidates = [
+        row for row in store.rows("tariff")
+        if str(row.get("服务项目", "")).strip() == fuel
+    ]
+    approved = [row for row in candidates if row.get("status") == "已审定"]
+    if len(approved) > 1:
+        return None, f"费率冲突：{fuel}存在{len(approved)}张已审定费率单，需人工辨认待核"
+    if not approved:
+        if any(row.get("status") in ("草稿", "待审定") for row in candidates):
+            return None, f"{fuel}适用费率尚未审定，不能用于过账"
+        return None, f"{fuel}未在费率核算中登记费率单"
+    return approved[0], ""
+
+
 # 10条业务链路的完整校验流水线
 CROSS_CHAINS = {
     "vessel_route_to_voyage": {

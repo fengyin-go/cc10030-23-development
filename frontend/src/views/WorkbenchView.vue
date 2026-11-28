@@ -70,6 +70,12 @@
       </tbody>
     </table>
 
+    <component
+      :is="domainPanel"
+      v-if="domainPanel"
+      @changed="reload"
+    />
+
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
         <h3>登记{{ meta.entity }}</h3>
@@ -95,6 +101,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import type { Component } from 'vue'
 
 import {
   createEntry,
@@ -104,9 +111,16 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import FuelReconPanel from '@/views/FuelReconPanel.vue'
+
+// 模块级领域面板：燃料记录挂供应商油账对账，其余模块暂无
+const DOMAIN_PANELS: Record<string, Component> = {
+  fuel_log: FuelReconPanel,
+}
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+const domainPanel = DOMAIN_PANELS[meta.key]
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
